@@ -51,3 +51,4 @@ similarity by default).
 
 - By default this repo uses the `glove-wiki-gigaword-50` embeddings via `gensim.downloader`.
 - The first run will download the model into your `~/gensim-data` cache.
+- The experiment write-up (negative result) is in `EXPERIMENT_LOG.md`.
