@@ -11,6 +11,7 @@ distributional vector spaces.
 ```bash
 uv sync
 uv run oppositeday meek
+uv run oppositeday meek --origin mean
 ```
 
 ## Example: "meek"
@@ -21,7 +22,18 @@ something very non-semantic (this is part of the point):
 ```text
 word:  meek
 model: glove-wiki-gigaword-50
+origin: zero
 opposite (top-1): aiport  (sim=0.6693)
+```
+
+Mean-centered reflection (reflect about the global mean embedding vector) doesn't magically fix it,
+but is a useful variant to compare against:
+
+```text
+word:  meek
+model: glove-wiki-gigaword-50
+origin: mean
+opposite (top-1): sulabh  (sim=0.7326)
 ```
 
 ## What does "reflect across all axes" mean?
