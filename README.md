@@ -13,6 +13,17 @@ uv sync
 uv run oppositeday meek
 ```
 
+## Example: "meek"
+
+With the default `glove-wiki-gigaword-50` embeddings, the naive axis-reflection trick produces
+something very non-semantic (this is part of the point):
+
+```text
+word:  meek
+model: glove-wiki-gigaword-50
+opposite (top-1): aiport  (sim=0.6693)
+```
+
 ## What does "reflect across all axes" mean?
 
 If the embedding is a vector `v ∈ R^d`, then we define:
