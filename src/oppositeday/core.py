@@ -56,17 +56,33 @@ def reflect_all_axes(vector: Vector) -> Vector:
     return (-vector).copy()
 
 
+def reflect_about(vector: Vector, origin: Vector) -> Vector:
+    """Reflect a vector about a given origin point in embedding space.
+
+    Geometrically, this is a point-reflection through `origin`:
+
+        v' = origin + (-(v - origin)) = 2 * origin - v
+    """
+
+    if vector.shape != origin.shape:
+        raise ValueError(
+            f"vector shape {vector.shape} does not match origin shape {origin.shape}"
+        )
+    return (2 * origin - vector).copy()
+
+
 def opposite_candidates(
     word: str,
     embeddings: EmbeddingSpace,
     *,
     top_k: int = 10,
+    origin: Vector | None = None,
 ) -> list[Neighbor]:
     if not embeddings.contains(word):
         raise KeyError(f"'{word}' not in embedding vocabulary")
 
     v = embeddings.vector(word)
-    v_reflected = reflect_all_axes(v)
+    v_reflected = reflect_all_axes(v) if origin is None else reflect_about(v, origin)
     return embeddings.nearest_excluding(v_reflected, top_k=top_k, exclude=[word])
 
 
@@ -75,8 +91,9 @@ def opposite_word(
     embeddings: EmbeddingSpace,
     *,
     top_k: int = 10,
+    origin: Vector | None = None,
 ) -> Neighbor:
-    candidates = opposite_candidates(word, embeddings, top_k=top_k)
+    candidates = opposite_candidates(word, embeddings, top_k=top_k, origin=origin)
     if not candidates:
         raise RuntimeError(f"No neighbors found for reflected vector of '{word}'")
     return candidates[0]

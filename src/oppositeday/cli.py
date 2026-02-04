@@ -6,7 +6,11 @@ import sys
 from dataclasses import asdict
 
 from oppositeday.core import Neighbor, opposite_candidates
-from oppositeday.gensim_space import DEFAULT_MODEL, load_gensim_space
+from oppositeday.gensim_space import (
+    DEFAULT_MODEL,
+    load_gensim_mean_vector,
+    load_gensim_space,
+)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -27,6 +31,15 @@ def _build_parser() -> argparse.ArgumentParser:
         type=int,
         default=10,
         help="Number of nearest words to show for the reflected vector.",
+    )
+    parser.add_argument(
+        "--origin",
+        choices=["zero", "mean"],
+        default="zero",
+        help=(
+            "Origin for reflection: 'zero' uses v'=-v; 'mean' uses v'=2μ - v "
+            "(μ = mean embedding vector)."
+        ),
     )
     parser.add_argument(
         "--json",
@@ -56,8 +69,12 @@ def main(argv: list[str] | None = None) -> None:
     if not space.contains(word) and space.contains(word.lower()):
         word = word.lower()
 
+    origin_vector = None
+    if args.origin == "mean":
+        origin_vector = load_gensim_mean_vector(args.model)
+
     try:
-        neighbors = opposite_candidates(word, space, top_k=args.top_k)
+        neighbors = opposite_candidates(word, space, top_k=args.top_k, origin=origin_vector)
     except KeyError as e:
         print(str(e), file=sys.stderr)
         raise SystemExit(2) from e
@@ -67,6 +84,7 @@ def main(argv: list[str] | None = None) -> None:
             "word": word,
             "model": args.model,
             "top_k": args.top_k,
+            "origin": args.origin,
             "neighbors": [asdict(n) for n in neighbors],
             "opposite": asdict(neighbors[0]) if neighbors else None,
         }
@@ -75,6 +93,7 @@ def main(argv: list[str] | None = None) -> None:
 
     print(f"word:  {word}")
     print(f"model: {args.model}")
+    print(f"origin: {args.origin}")
     if neighbors:
         print(f"opposite (top-1): {neighbors[0].word}  (sim={neighbors[0].similarity:.4f})")
     print()

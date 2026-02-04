@@ -30,11 +30,22 @@ class GensimSpace(EmbeddingSpace):
 
 
 @lru_cache(maxsize=4)
-def load_gensim_space(model_name: str = DEFAULT_MODEL) -> GensimSpace:
+def load_gensim_kv(model_name: str = DEFAULT_MODEL) -> KeyedVectors:
     kv = api.load(model_name)
     if not isinstance(kv, KeyedVectors):  # defensive, since gensim has multiple return types
         raise TypeError(f"Expected KeyedVectors from gensim downloader, got {type(kv)}")
 
     # Precompute norms for fast cosine queries.
     kv.fill_norms(force=True)
-    return GensimSpace(kv=kv)
+    return kv
+
+
+@lru_cache(maxsize=4)
+def load_gensim_space(model_name: str = DEFAULT_MODEL) -> GensimSpace:
+    return GensimSpace(kv=load_gensim_kv(model_name))
+
+
+@lru_cache(maxsize=4)
+def load_gensim_mean_vector(model_name: str = DEFAULT_MODEL) -> Vector:
+    kv = load_gensim_kv(model_name)
+    return np.mean(kv.vectors, axis=0, dtype=np.float32)

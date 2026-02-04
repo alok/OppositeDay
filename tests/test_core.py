@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from oppositeday.core import EmbeddingSpace, opposite_candidates, reflect_all_axes
+from oppositeday.core import EmbeddingSpace, opposite_candidates, reflect_about, reflect_all_axes
 
 
 def _cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
@@ -41,6 +41,14 @@ def test_reflect_all_axes_negates_and_copies():
     assert reflected is not v
 
 
+def test_reflect_about():
+    v = np.array([1.0, 0.0])
+    origin = np.array([0.0, 0.25])
+    reflected = reflect_about(v, origin)
+
+    assert np.allclose(reflected, np.array([-1.0, 0.5]))
+
+
 def test_opposite_candidates_toy_meek_to_bold():
     space = ToySpace(
         {
@@ -54,6 +62,14 @@ def test_opposite_candidates_toy_meek_to_bold():
     neighbors = opposite_candidates("meek", space, top_k=3)
     assert neighbors[0].word == "bold"
     assert all(n.word != "meek" for n in neighbors)
+
+    mean_origin = np.mean(
+        np.stack([space.vector(w) for w in ["meek", "bold", "shy", "brave"]], axis=0),
+        axis=0,
+    )
+    mean_neighbors = opposite_candidates("meek", space, top_k=3, origin=mean_origin)
+    assert mean_neighbors[0].word == "brave"
+    assert all(n.word != "meek" for n in mean_neighbors)
 
 
 def test_opposite_candidates_unknown_word_raises():
